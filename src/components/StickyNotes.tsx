@@ -115,6 +115,15 @@ const TEMPLATES = [
 ];
 
 const INITIAL: Note[] = TEMPLATES.map((t, i) => ({ ...t, zIndex: 20 + i }));
+const NOTE_W = 160;
+
+function fitNotes(width: number, height: number): Note[] {
+  const maxX = width - NOTE_W - 12;
+  const maxY = height - 200;
+  return TEMPLATES.filter((note) => note.x <= maxX && note.y <= maxY).map(
+    (note, index) => ({ ...note, zIndex: 20 + index }),
+  );
+}
 
 function Sticky({
   note,
@@ -192,10 +201,37 @@ function Sticky({
 
 export default function StickyNotes() {
   const [notes, setNotes] = useState<Note[]>(INITIAL);
+  const [ready, setReady] = useState(false);
   const zCounter = useRef(26);
 
+  useEffect(() => {
+    const fit = () =>
+      setNotes((prev) =>
+        fitNotes(window.innerWidth, window.innerHeight).map((note) => {
+          const current = prev.find((item) => item.id === note.id);
+          return current ? { ...note, zIndex: current.zIndex } : note;
+        }),
+      );
+    fit();
+    setReady(true);
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
+
   const handleDrag = (id: number, x: number, y: number) => {
-    setNotes((prev) => prev.map((n) => (n.id === id ? { ...n, x, y } : n)));
+    const maxX = Math.max(8, window.innerWidth - NOTE_W - 8);
+    const maxY = Math.max(40, window.innerHeight - 72);
+    setNotes((prev) =>
+      prev.map((n) =>
+        n.id === id
+          ? {
+              ...n,
+              x: Math.min(Math.max(8, x), maxX),
+              y: Math.min(Math.max(40, y), maxY),
+            }
+          : n,
+      ),
+    );
   };
 
   const handleFocus = (id: number) => {
@@ -204,6 +240,8 @@ export default function StickyNotes() {
       prev.map((n) => (n.id === id ? { ...n, zIndex: newZ } : n)),
     );
   };
+
+  if (!ready) return null;
 
   return (
     <>

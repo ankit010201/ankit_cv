@@ -3,7 +3,15 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { sections } from "@/data/sections";
 
-function Menu({ label, children }: { label: string; children: ReactNode }) {
+function Menu({
+  label,
+  wide,
+  children,
+}: {
+  label: string;
+  wide: boolean;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const dismiss = (event: PointerEvent) => {
@@ -16,7 +24,7 @@ function Menu({ label, children }: { label: string; children: ReactNode }) {
   return (
     <details
       ref={ref}
-      className="relative"
+      className={`flex h-full ${wide ? "relative" : "static"}`}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           ref.current?.removeAttribute("open");
@@ -25,11 +33,13 @@ function Menu({ label, children }: { label: string; children: ReactNode }) {
         }
       }}
     >
-      <summary className="cursor-pointer list-none px-1 py-1 text-gray-700 hover:bg-amber-100">
+      <summary className="flex h-full cursor-pointer list-none items-center px-1 text-gray-700 hover:bg-amber-100">
         {label}
       </summary>
       <div
-        className="pixelated-window absolute left-0 top-full mt-1 max-h-[70dvh] w-56 overflow-auto bg-amber-50 p-1"
+        className={`pixelated-window absolute top-full mt-1 max-h-[70dvh] overflow-auto bg-amber-50 p-1 ${
+          wide ? "left-0 w-56" : "left-2 right-2 w-auto"
+        }`}
         onClick={(event) => {
           if ((event.target as HTMLElement).closest("button"))
             ref.current?.removeAttribute("open");
@@ -123,13 +133,13 @@ export default function TopBar({
 }: TopBarProps) {
   return (
     <header className="relative z-[200] flex h-9 shrink-0 items-center justify-between border-b border-gray-400 bg-gray-200 px-2 text-sm shadow-sm">
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex h-full items-center gap-2 sm:gap-3">
         <span className="font-bold">{osName}</span>
         <nav
           aria-label="PersonalOS menus"
-          className="flex items-center gap-2 sm:gap-3"
+          className="flex h-full items-center gap-2 sm:gap-3"
         >
-          <Menu label="Apps">
+          <Menu label="Apps" wide={!isMobile}>
             {sections.map((section) => (
               <button
                 key={section.id}
@@ -141,7 +151,7 @@ export default function TopBar({
               </button>
             ))}
           </Menu>
-          <Menu label="File">
+          <Menu label="File" wide={!isMobile}>
             <button
               type="button"
               className={menuButton}
@@ -167,7 +177,7 @@ export default function TopBar({
           </Menu>
           <button
             type="button"
-            className="px-1 py-1 text-gray-700 hover:bg-amber-100"
+            className="flex h-full items-center px-1 text-gray-700 hover:bg-amber-100"
             onClick={onHelp}
           >
             Help
