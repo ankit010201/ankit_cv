@@ -80,7 +80,7 @@ function BatteryIcon() {
         </div>
         <div className="bg-gray-600" style={{ width: 3, height: 5 }} />
       </div>
-      <span className="font-mono text-xs text-gray-600">69%</span>
+      <span className="font-mono text-xs text-gray-700">69%</span>
     </div>
   );
 }
@@ -116,6 +116,7 @@ interface TopBarProps {
   onHelp: () => void;
   onNextWallpaper: () => void;
   onScreensaver: () => void;
+  onAbout: () => void;
   notifications: boolean;
   onToggleNotifications: () => void;
 }
@@ -128,6 +129,7 @@ export default function TopBar({
   onHelp,
   onNextWallpaper,
   onScreensaver,
+  onAbout,
   notifications,
   onToggleNotifications,
 }: TopBarProps) {
@@ -152,6 +154,9 @@ export default function TopBar({
             ))}
           </Menu>
           <Menu label="File" wide={!isMobile}>
+            <button type="button" className={menuButton} onClick={onAbout}>
+              About This Computer
+            </button>
             <button
               type="button"
               className={menuButton}

@@ -74,14 +74,23 @@ function revealCells(board: Cell[][], r: number, c: number): Cell[][] {
 
 const numColors: Record<number, string> = {
   1: "text-blue-600",
-  2: "text-green-600",
-  3: "text-red-600",
+  2: "text-green-800",
+  3: "text-red-800",
   4: "text-purple-800",
   5: "text-red-900",
-  6: "text-teal-600",
+  6: "text-teal-800",
   7: "text-black",
   8: "text-gray-600",
 };
+
+function cellLabel(cell: Cell, row: number, column: number) {
+  const where = `row ${row + 1}, column ${column + 1}`;
+  if (!cell.isRevealed)
+    return `${where}, ${cell.isFlagged ? "flagged" : "covered"}`;
+  if (cell.isMine) return `${where}, mine`;
+  if (cell.adjacentMines === 0) return `${where}, empty`;
+  return `${where}, ${cell.adjacentMines} adjacent`;
+}
 
 export default function MinesweeperWindow() {
   const [board, setBoard] = useState<Cell[][]>(createBoard);
@@ -115,9 +124,8 @@ export default function MinesweeperWindow() {
     [board, status],
   );
 
-  const handleRightClick = useCallback(
-    (e: React.MouseEvent, r: number, c: number) => {
-      e.preventDefault();
+  const toggleFlag = useCallback(
+    (r: number, c: number) => {
       if (status !== "playing" || board[r][c].isRevealed) return;
       const next = board.map((row) => row.map((cell) => ({ ...cell })));
       next[r][c].isFlagged = !next[r][c].isFlagged;
@@ -126,19 +134,27 @@ export default function MinesweeperWindow() {
     [board, status],
   );
 
+  const handleRightClick = useCallback(
+    (e: React.MouseEvent, r: number, c: number) => {
+      e.preventDefault();
+      toggleFlag(r, c);
+    },
+    [toggleFlag],
+  );
+
   const flags = board.flat().filter((c) => c.isFlagged).length;
 
   return (
     <div className="retro-font flex flex-col items-center space-y-3 text-xs">
       <div className="pixelated-border flex w-full items-center justify-between bg-amber-100 p-2">
-        <span className="text-red-600">💣 {MINES - flags}</span>
+        <span className="text-red-800">💣 {MINES - flags}</span>
         <button
           onClick={reset}
           className="pixelated-button bg-amber-300 px-2 py-0.5 hover:bg-amber-400"
         >
           {status === "won" ? "😎" : status === "lost" ? "😵" : "🙂"} new game
         </button>
-        <span className="text-gray-500">right-click = flag</span>
+        <span className="text-gray-600">right-click or F = flag</span>
       </div>
 
       {(status === "won" || status === "lost") && (
@@ -176,9 +192,17 @@ export default function MinesweeperWindow() {
             return (
               <button
                 key={`${r}-${c}`}
+                type="button"
+                aria-label={cellLabel(cell, r, c)}
                 className={`pixelated-border flex h-7 w-7 items-center justify-center text-xs ${bg}`}
                 onClick={() => handleClick(r, c)}
                 onContextMenu={(e) => handleRightClick(e, r, c)}
+                onKeyDown={(event) => {
+                  if (event.key === "f" || event.key === "F") {
+                    event.preventDefault();
+                    toggleFlag(r, c);
+                  }
+                }}
               >
                 {content}
               </button>

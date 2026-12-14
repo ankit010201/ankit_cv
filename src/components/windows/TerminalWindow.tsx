@@ -34,7 +34,10 @@ export default function TerminalWindow() {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    bottomRef.current?.scrollIntoView({
+      behavior: reduce ? "auto" : "smooth",
+    });
   }, [lines]);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -86,7 +89,7 @@ export default function TerminalWindow() {
         <span className="text-green-600">$</span>
         <input
           aria-label="Terminal command"
-          className="min-w-0 flex-1 bg-transparent text-green-300 placeholder-green-800 outline-none"
+          className="min-w-0 flex-1 bg-transparent text-green-300 placeholder-green-600 outline-none"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="type a command..."

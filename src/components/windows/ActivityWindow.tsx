@@ -26,7 +26,7 @@ export default function ActivityWindow() {
     <div className="retro-font space-y-3 text-xs">
       <div className="flex flex-wrap justify-between gap-2 text-gray-500">
         <span>riding, running &amp; hiking</span>
-        <a href="https://www.strava.com/athletes/102971976" target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">
+        <a href="https://www.strava.com/athletes/102971976" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
           → Strava profile
         </a>
       </div>
@@ -45,12 +45,12 @@ export default function ActivityWindow() {
             <dl className="grid grid-cols-2 gap-3">
               {[{ label: "rides", value: "14" }, { label: "miles", value: "247.6" }, { label: "elevation", value: "16,611 ft" }, { label: "moving time", value: "21h 2m" }].map((stat) => (
                 <div key={stat.label}>
-                  <dt className="text-gray-500">{stat.label}</dt>
+                  <dt className="text-gray-600">{stat.label}</dt>
                   <dd className="mt-1 text-sm text-gray-900">{stat.value}</dd>
                 </div>
               ))}
             </dl>
-            <div className="mt-3 text-gray-500">Strava totals through Sep 30, 2026.</div>
+            <div className="mt-3 text-gray-600">Strava totals through Sep 30, 2026.</div>
           </div>
           <div className="pixelated-border bg-amber-100 p-3">
             <div className="mb-2 text-amber-800">RECENT_RIDES.gpx</div>
@@ -58,7 +58,7 @@ export default function ActivityWindow() {
               {rides.map((ride) => (
                 <div key={ride.id} className="pixelated-border bg-white p-2">
                   <div className="flex flex-wrap justify-between gap-1">
-                    <a href={`https://www.strava.com/activities/${ride.id}`} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">{ride.name} →</a>
+                    <a href={`https://www.strava.com/activities/${ride.id}`} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">{ride.name} →</a>
                     <span className="text-amber-700">{ride.distance}</span>
                   </div>
                   <div className="mt-1 text-gray-500">{ride.date} · {ride.time} moving time · {ride.elevation} elevation</div>
@@ -66,7 +66,7 @@ export default function ActivityWindow() {
                 </div>
               ))}
             </div>
-            <div className="mt-2 text-gray-500">Updated Sep 30, 2026. More rides on Strava.</div>
+            <div className="mt-2 text-gray-600">Updated Sep 30, 2026. More rides on Strava.</div>
           </div>
         </>
       )}
@@ -75,7 +75,7 @@ export default function ActivityWindow() {
         <div className="pixelated-border bg-amber-100 p-3">
           <div className="mb-2 text-amber-800">LATEST_RUNS.gpx</div>
           <iframe title="Ankit’s latest Strava runs" src="https://www.strava.com/athletes/102971976/latest-rides/f61e1432e321bcc57a472dff80d99a2bf39afc95" width="300" height="454" loading="lazy" className="mx-auto max-w-full border-0" />
-          <div className="mt-2 text-gray-500">Updated by Strava.</div>
+          <div className="mt-2 text-gray-600">Updated by Strava.</div>
         </div>
       )}
 
@@ -86,14 +86,14 @@ export default function ActivityWindow() {
             {hikes.map((hike) => (
               <div key={hike.name} className="pixelated-border bg-white p-2">
                 <div className="flex flex-wrap justify-between gap-1">
-                  {hike.id ? <a href={`https://www.strava.com/activities/${hike.id}`} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">{hike.name} →</a> : <span className="text-gray-900">{hike.name}</span>}
+                  {hike.id ? <a href={`https://www.strava.com/activities/${hike.id}`} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">{hike.name} →</a> : <span className="text-gray-900">{hike.name}</span>}
                   <span className="text-amber-700">{hike.distance}</span>
                 </div>
                 <div className="mt-1 text-gray-500">{hike.date} · {hike.detail}</div>
               </div>
             ))}
           </div>
-          <div className="mt-2 text-gray-500">Updated Sep 30, 2026.</div>
+          <div className="mt-2 text-gray-600">Updated Sep 30, 2026.</div>
         </div>
       )}
     </div>

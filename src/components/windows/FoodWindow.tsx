@@ -38,7 +38,7 @@ function FoodList({ items }: { items: typeof restaurants }) {
         <div key={i} className="flex items-start justify-between gap-2">
           <div>
             <div className="text-gray-900">{r.name}</div>
-            <div className="text-gray-400">{r.cuisine} · {r.location}</div>
+            <div className="text-gray-600">{r.cuisine} · {r.location}</div>
           </div>
           <ScoreTag score={r.score} />
         </div>
@@ -50,7 +50,7 @@ function FoodList({ items }: { items: typeof restaurants }) {
 export default function FoodWindow() {
   return (
     <div className="retro-font space-y-3 text-xs">
-      <div className="text-gray-400">// sorted by beli score</div>
+      <div className="text-gray-600">// sorted by beli score</div>
 
       <div className="pixelated-border bg-amber-100 p-3">
         <div className="mb-2 text-amber-800">🍽️ RESTAURANTS.log</div>

@@ -43,9 +43,9 @@ export default function BookshelfWindow() {
             <div key={i} className="flex justify-between text-gray-700">
               <div>
                 <div>{b.title}</div>
-                <div className="text-gray-400">{b.author}</div>
+                <div className="text-gray-600">{b.author}</div>
               </div>
-              <div className="ml-2 flex-shrink-0 text-amber-500">★★★★★</div>
+              <div className="ml-2 flex-shrink-0 text-amber-800">★★★★★</div>
             </div>
           ))}
         </div>
@@ -58,9 +58,9 @@ export default function BookshelfWindow() {
             <div key={i} className="flex justify-between text-gray-700">
               <div>
                 <div>{b.title}</div>
-                <div className="text-gray-400">{b.author}</div>
+                <div className="text-gray-600">{b.author}</div>
               </div>
-              <div className="ml-2 flex-shrink-0 text-amber-400">★★★★☆</div>
+              <div className="ml-2 flex-shrink-0 text-amber-800">★★★★☆</div>
             </div>
           ))}
         </div>

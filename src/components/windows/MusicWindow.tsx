@@ -50,7 +50,7 @@ export default function MusicWindow() {
 
   if (loading) {
     return (
-      <div className="retro-font flex h-full items-center justify-center text-xs text-gray-400">
+      <div className="retro-font flex h-full items-center justify-center text-xs text-gray-600">
         loading...
       </div>
     );
@@ -73,7 +73,7 @@ export default function MusicWindow() {
               {nowPlaying.albumImage ? (
                 <img
                   src={nowPlaying.albumImage}
-                  alt="album"
+                  alt=""
                   width={40}
                   height={40}
                   decoding="async"
@@ -84,8 +84,8 @@ export default function MusicWindow() {
               )}
               <div>
                 <div className="text-gray-900">{nowPlaying.title}</div>
-                <div className="text-gray-500">{nowPlaying.artist}</div>
-                <div className="text-gray-400">{nowPlaying.album}</div>
+                <div className="text-gray-600">{nowPlaying.artist}</div>
+                <div className="text-gray-600">{nowPlaying.album}</div>
               </div>
             </div>
             <div className="mt-3 h-1 w-full bg-gray-300">
@@ -94,13 +94,13 @@ export default function MusicWindow() {
                 style={{ width: `${progressPct}%` }}
               ></div>
             </div>
-            <div className="mt-1 flex justify-between text-gray-400">
+            <div className="mt-1 flex justify-between text-gray-600">
               <span>{fmt(nowPlaying.progress ?? 0)}</span>
               <span>{fmt(nowPlaying.duration ?? 0)}</span>
             </div>
           </>
         ) : (
-          <div className="text-gray-500">nothing playing right now</div>
+          <div className="text-gray-600">nothing playing right now</div>
         )}
       </div>
 
@@ -114,16 +114,16 @@ export default function MusicWindow() {
                   href={t.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-gray-900 hover:underline"
+                  className="text-gray-900 underline"
                 >
                   {t.title}
                 </a>
-                <span className="text-gray-500"> — {t.artist}</span>
+                <span className="text-gray-600"> — {t.artist}</span>
               </div>
             ))}
           </div>
         ) : (
-          <div className="text-gray-400">no recent tracks</div>
+          <div className="text-gray-600">no recent tracks</div>
         )}
       </div>
 
@@ -141,7 +141,7 @@ export default function MusicWindow() {
             ))}
           </div>
         ) : (
-          <div className="text-gray-400">no data</div>
+          <div className="text-gray-600">no data</div>
         )}
       </div>
     </div>

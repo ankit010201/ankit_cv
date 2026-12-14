@@ -125,6 +125,9 @@ export default function NowPlayingWidget() {
           <span className="retro-font text-xs text-green-400">NOW_PLAYING</span>
         </div>
         <button
+          type="button"
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? "Expand now playing" : "Collapse now playing"}
           className="retro-font px-1 text-xs text-gray-400 hover:text-white"
           onMouseDown={(e) => e.stopPropagation()}
           onClick={() => setCollapsed((c) => !c)}
@@ -140,7 +143,7 @@ export default function NowPlayingWidget() {
             {data.albumImage ? (
               <img
                 src={data.albumImage}
-                alt="album"
+                alt=""
                 width={40}
                 height={40}
                 decoding="async"
@@ -167,7 +170,7 @@ export default function NowPlayingWidget() {
               style={{ width: `${progressPct}%` }}
             />
           </div>
-          <div className="retro-font flex justify-between text-xs text-gray-500">
+          <div className="retro-font flex justify-between text-xs text-gray-400">
             <span>{fmt(data.progress!)}</span>
             <span>{fmt(data.duration!)}</span>
           </div>
