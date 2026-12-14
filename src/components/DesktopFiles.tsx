@@ -187,6 +187,9 @@ function DraggableFile({
   const [dragging, setDragging] = useState(false);
   const didDrag = useRef(false);
   const offset = useRef({ x: 0, y: 0 });
+  const origin = useRef({ x: file.x, y: file.y });
+  const live = useRef({ x: file.x, y: file.y });
+  const node = useRef<HTMLButtonElement>(null);
   const onDragRef = useRef(onDrag);
   onDragRef.current = onDrag;
 
@@ -196,6 +199,8 @@ function DraggableFile({
     e.preventDefault();
     didDrag.current = false;
     offset.current = { x: e.clientX - file.x, y: e.clientY - file.y };
+    origin.current = { x: file.x, y: file.y };
+    live.current = { x: file.x, y: file.y };
     setDragging(true);
     onFocus(file.id);
   };
@@ -204,13 +209,28 @@ function DraggableFile({
     if (!dragging) return;
     const onMove = (e: MouseEvent) => {
       didDrag.current = true;
-      onDragRef.current(
-        file.id,
-        e.clientX - offset.current.x,
-        e.clientY - offset.current.y,
-      );
+      const next = {
+        x: Math.max(
+          240,
+          Math.min(e.clientX - offset.current.x, window.innerWidth - 80),
+        ),
+        y: Math.max(
+          48,
+          Math.min(e.clientY - offset.current.y, window.innerHeight - 120),
+        ),
+      };
+      live.current = next;
+      const el = node.current;
+      if (!el) return;
+      el.style.left = `${next.x}px`;
+      el.style.top = `${next.y}px`;
     };
-    const onUp = () => setDragging(false);
+    const onUp = () => {
+      setDragging(false);
+      const next = live.current;
+      if (next.x !== origin.current.x || next.y !== origin.current.y)
+        onDragRef.current(file.id, next.x, next.y);
+    };
     document.addEventListener("mousemove", onMove);
     document.addEventListener("mouseup", onUp);
     return () => {
@@ -221,6 +241,7 @@ function DraggableFile({
 
   return (
     <button
+      ref={node}
       type="button"
       className="pointer-events-auto absolute flex cursor-pointer select-none flex-col items-center gap-1"
       style={{ left: file.x, top: file.y, zIndex: file.zIndex, width: 64 }}
@@ -258,13 +279,19 @@ export default function DesktopFiles() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     const fit = () =>
-      setFiles((previous) =>
-        previous.map((file) => ({
-          ...file,
-          x: Math.max(240, Math.min(file.x, window.innerWidth - 80)),
-          y: Math.max(48, Math.min(file.y, window.innerHeight - 120)),
-        })),
-      );
+      setFiles((previous) => {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        let changed = false;
+        const mapped = previous.map((file) => {
+          const x = Math.max(240, Math.min(file.x, width - 80));
+          const y = Math.max(48, Math.min(file.y, height - 120));
+          if (x === file.x && y === file.y) return file;
+          changed = true;
+          return { ...file, x, y };
+        });
+        return changed ? mapped : previous;
+      });
     setFiles(
       FILES.map((file, index) => ({
         ...file,
@@ -274,8 +301,16 @@ export default function DesktopFiles() {
       })),
     );
     setMounted(true);
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
+    let frame = 0;
+    const onResize = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(fit);
+    };
+    window.addEventListener("resize", onResize);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
 
   const handleDrag = (id: string, x: number, y: number) =>

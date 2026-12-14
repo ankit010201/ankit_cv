@@ -55,7 +55,8 @@ export default function NowPlayingWidget() {
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
   const offset = useRef({ x: 0, y: 0 });
-  const onDragRef = useRef((x: number, y: number) => setPos({ x, y }));
+  const live = useRef(pos);
+  const widgetRef = useRef<HTMLDivElement>(null);
 
   // Set initial position client-side
   useEffect(() => {
@@ -64,12 +65,23 @@ export default function NowPlayingWidget() {
 
   useEffect(() => {
     if (!dragging) return;
-    const onMove = (e: MouseEvent) =>
-      onDragRef.current(
-        e.clientX - offset.current.x,
-        e.clientY - offset.current.y,
-      );
-    const onUp = () => setDragging(false);
+    const origin = live.current;
+    const onMove = (e: MouseEvent) => {
+      const next = {
+        x: e.clientX - offset.current.x,
+        y: e.clientY - offset.current.y,
+      };
+      live.current = next;
+      const el = widgetRef.current;
+      if (!el) return;
+      el.style.left = `${next.x}px`;
+      el.style.top = `${next.y}px`;
+    };
+    const onUp = () => {
+      setDragging(false);
+      const next = live.current;
+      if (next.x !== origin.x || next.y !== origin.y) setPos(next);
+    };
     document.addEventListener("mousemove", onMove);
     document.addEventListener("mouseup", onUp);
     return () => {
@@ -81,6 +93,7 @@ export default function NowPlayingWidget() {
   const handleMouseDown = (e: React.MouseEvent) => {
     e.preventDefault();
     offset.current = { x: e.clientX - pos.x, y: e.clientY - pos.y };
+    live.current = pos;
     setDragging(true);
   };
 
@@ -98,6 +111,7 @@ export default function NowPlayingWidget() {
 
   return (
     <div
+      ref={widgetRef}
       className="pixelated-window absolute select-none bg-gray-900 text-white"
       style={{ left: pos.x, top: pos.y, width: 236, zIndex: 35 }}
     >
@@ -127,6 +141,9 @@ export default function NowPlayingWidget() {
               <img
                 src={data.albumImage}
                 alt="album"
+                width={40}
+                height={40}
+                decoding="async"
                 className="pixelated-border h-10 w-10 flex-shrink-0 object-cover"
               />
             ) : (

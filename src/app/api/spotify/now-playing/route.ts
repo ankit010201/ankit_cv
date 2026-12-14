@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getNowPlaying } from "@/lib/spotify";
+import { albumCoverUrl, getNowPlaying } from "@/lib/spotify";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +17,7 @@ export async function GET() {
       title: track.name,
       artist: track.artists.map((a: { name: string }) => a.name).join(", "),
       album: track.album.name,
-      albumImage: track.album.images[0]?.url ?? null,
+      albumImage: albumCoverUrl(track.album.images),
       url: track.external_urls?.spotify,
       progress: data.progress_ms ?? 0,
       duration: track.duration_ms,

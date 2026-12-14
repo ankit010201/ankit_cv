@@ -74,6 +74,9 @@ export default function MusicWindow() {
                 <img
                   src={nowPlaying.albumImage}
                   alt="album"
+                  width={40}
+                  height={40}
+                  decoding="async"
                   className="dithered h-10 w-10 flex-shrink-0 object-cover"
                 />
               ) : (

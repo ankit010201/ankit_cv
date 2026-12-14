@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback, type ReactNode } from "react";
+import dynamic from "next/dynamic";
+import { useState, useEffect, useCallback, type ComponentType } from "react";
 import Desktop from "@/components/desktop";
 import TopBar from "@/components/top-bar";
 import Window from "@/components/window";
@@ -23,32 +24,30 @@ import {
 import LoginScreen from "@/components/login-screen";
 import { sections } from "@/data/sections";
 import { useMobile } from "@/hooks/useMobile";
-import AboutWindow from "@/components/windows/AboutWindow";
-import NowWindow from "@/components/windows/NowWindow";
-import MusicWindow from "@/components/windows/MusicWindow";
-import BookshelfWindow from "@/components/windows/BookshelfWindow";
-import WatchlistWindow from "@/components/windows/WatchlistWindow";
-import VideosWindow from "@/components/windows/VideosWindow";
-import FoodWindow from "@/components/windows/FoodWindow";
-import CameraWindow from "@/components/windows/CameraWindow";
-import ActivityWindow from "@/components/windows/ActivityWindow";
-import TerminalWindow from "@/components/windows/TerminalWindow";
-import MinesweeperWindow from "@/components/windows/MinesweeperWindow";
-import MixtapeWindow from "@/components/windows/MixtapeWindow";
 
-const windowComponents: Record<string, ReactNode> = {
-  about: <AboutWindow />,
-  now: <NowWindow />,
-  music: <MusicWindow />,
-  books: <BookshelfWindow />,
-  watch: <WatchlistWindow />,
-  videos: <VideosWindow />,
-  food: <FoodWindow />,
-  camera: <CameraWindow />,
-  running: <ActivityWindow />,
-  mixtape: <MixtapeWindow />,
-  terminal: <TerminalWindow />,
-  minesweeper: <MinesweeperWindow />,
+function WindowFallback() {
+  return <div className="retro-font text-xs text-gray-400">loading...</div>;
+}
+
+function lazyWindow(loader: () => Promise<{ default: ComponentType }>) {
+  return dynamic(loader, { loading: WindowFallback });
+}
+
+const windowComponents: Record<string, ComponentType> = {
+  about: lazyWindow(() => import("@/components/windows/AboutWindow")),
+  now: lazyWindow(() => import("@/components/windows/NowWindow")),
+  music: lazyWindow(() => import("@/components/windows/MusicWindow")),
+  books: lazyWindow(() => import("@/components/windows/BookshelfWindow")),
+  watch: lazyWindow(() => import("@/components/windows/WatchlistWindow")),
+  videos: lazyWindow(() => import("@/components/windows/VideosWindow")),
+  food: lazyWindow(() => import("@/components/windows/FoodWindow")),
+  camera: lazyWindow(() => import("@/components/windows/CameraWindow")),
+  running: lazyWindow(() => import("@/components/windows/ActivityWindow")),
+  mixtape: lazyWindow(() => import("@/components/windows/MixtapeWindow")),
+  terminal: lazyWindow(() => import("@/components/windows/TerminalWindow")),
+  minesweeper: lazyWindow(
+    () => import("@/components/windows/MinesweeperWindow"),
+  ),
 };
 
 const sectionMap = Object.fromEntries(sections.map((s) => [s.id, s]));
@@ -94,19 +93,35 @@ export default function Home() {
     } catch {
       /* storage may be blocked */
     }
-    const resize = () => {
+    const applyViewport = () => {
       const next = { width: window.innerWidth, height: window.innerHeight };
-      setViewport(next);
-      setOpenWindows((previous) =>
-        previous.map((win) => ({
-          ...win,
-          ...windowPosition(win.id, win.x, win.y, next),
-        })),
+      setViewport((previous) =>
+        previous.width === next.width && previous.height === next.height
+          ? previous
+          : next,
       );
+      setOpenWindows((previous) => {
+        let changed = false;
+        const mapped = previous.map((win) => {
+          const position = windowPosition(win.id, win.x, win.y, next);
+          if (position.x === win.x && position.y === win.y) return win;
+          changed = true;
+          return { ...win, ...position };
+        });
+        return changed ? mapped : previous;
+      });
     };
-    resize();
+    applyViewport();
+    let frame = 0;
+    const resize = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(applyViewport);
+    };
     window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", resize);
+    };
   }, [finishBoot]);
 
   useEffect(() => {
@@ -197,7 +212,15 @@ export default function Home() {
   const dragWindow = (id: string, x: number, y: number) =>
     setOpenWindows((previous) =>
       previous.map((win) =>
-        win.id === id ? { ...win, ...windowPosition(id, x, y, viewport) } : win,
+        win.id === id
+          ? {
+              ...win,
+              ...windowPosition(id, x, y, {
+                width: window.innerWidth,
+                height: window.innerHeight,
+              }),
+            }
+          : win,
       ),
     );
   const activeId = [...openWindows]
@@ -282,6 +305,7 @@ export default function Home() {
           {/* Windows */}
           {openWindows.map((win) => {
             const { width, height } = windowSize(win.id, viewport);
+            const Panel = windowComponents[win.id];
 
             return (
               <Window
@@ -301,7 +325,7 @@ export default function Home() {
                 onFocus={() => focusWindow(win.id)}
                 onDrag={(x, y) => dragWindow(win.id, x, y)}
               >
-                {windowComponents[win.id]}
+                {Panel ? <Panel /> : null}
               </Window>
             );
           })}

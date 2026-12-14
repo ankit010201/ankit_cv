@@ -22,6 +22,7 @@ function MatrixCanvas() {
     const fontSize = 14;
     const cols = Math.floor(canvas.width / fontSize);
     const drops: number[] = Array(cols).fill(1);
+    ctx.font = `${fontSize}px monospace`;
 
     const draw = () => {
       ctx.fillStyle = "rgba(0,0,0,0.05)";
@@ -31,7 +32,6 @@ function MatrixCanvas() {
         // leading char is bright white, trail is green
         const isLead = drops[i] * fontSize < canvas.height;
         ctx.fillStyle = isLead ? "#afffaf" : "#00aa00";
-        ctx.font = `${fontSize}px monospace`;
         const char = CHARS[Math.floor(Math.random() * CHARS.length)];
         ctx.fillText(char, i * fontSize, drops[i] * fontSize);
 

@@ -80,6 +80,23 @@ export async function getPlaylists() {
   return spotifyFetch("/me/playlists?limit=5", 300);
 }
 
+export function albumCoverUrl(
+  images: { url?: string; width?: number }[] | null | undefined,
+): string | null {
+  const usable = (images ?? []).flatMap((image) =>
+    image.url ? [{ url: image.url, width: image.width }] : [],
+  );
+  if (!usable.length) return null;
+  const fitted = usable.filter((image) => (image.width ?? 0) >= 64);
+  const pool = fitted.length > 0 ? fitted : usable;
+  return pool.reduce((smallest, image) =>
+    (image.width ?? Number.POSITIVE_INFINITY) <
+    (smallest.width ?? Number.POSITIVE_INFINITY)
+      ? image
+      : smallest,
+  ).url;
+}
+
 export async function getPlaylistTracks(id: string) {
   return spotifyFetch(
     `/playlists/${id}/tracks?limit=5&fields=items(track(name,artists(name)))`,
