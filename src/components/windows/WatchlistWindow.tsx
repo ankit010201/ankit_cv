@@ -55,7 +55,7 @@ export default function WatchlistWindow() {
           href="https://letterboxd.com/ankit010201/"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-700 hover:underline"
+          className="text-blue-700 underline"
         >
           → Letterboxd
         </a>
@@ -66,9 +66,9 @@ export default function WatchlistWindow() {
           {favorites.map((f, i) => (
             <div key={i} className="flex justify-between text-gray-700">
               <span>
-                {f.title} <span className="text-gray-400">({f.year})</span>
+                {f.title} <span className="text-gray-600">({f.year})</span>
               </span>
-              <span className="ml-2 flex-shrink-0 text-amber-500">
+              <span className="ml-2 flex-shrink-0 text-amber-800">
                 {f.rating}
               </span>
             </div>
@@ -89,18 +89,18 @@ export default function WatchlistWindow() {
                   href={r.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-w-0 text-blue-700 hover:underline"
+                  className="min-w-0 text-blue-700 underline"
                 >
-                  {r.title} <span className="text-gray-400">({r.year})</span>
+                  {r.title} <span className="text-gray-600">({r.year})</span>
                 </a>
                 <div className="flex-shrink-0 text-right">
                   <div
-                    className="text-amber-600"
+                    className="text-amber-800"
                     aria-label={`${r.rating} out of 5 stars`}
                   >
                     {r.rating ? stars(r.rating) : "unrated"}
                   </div>
-                  <div className="text-gray-500">
+                  <div className="text-gray-600">
                     {dateLabel(r.watchedDate)}
                   </div>
                 </div>

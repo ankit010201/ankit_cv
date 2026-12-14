@@ -26,23 +26,23 @@ export default function AboutWindow() {
         <div className="space-y-2 text-gray-700">
           <div>
             <div className="text-gray-900">Rippling</div>
-            <div className="text-gray-500">Software Engineer · 2025–present</div>
+            <div className="text-gray-600">Software Engineer · 2025–present</div>
           </div>
           <div>
             <div className="text-gray-900">Phaselaw</div>
-            <div className="text-gray-500">Software Engineer · 2025</div>
+            <div className="text-gray-600">Software Engineer · 2025</div>
           </div>
           <div>
             <div className="text-gray-900">Synced</div>
-            <div className="text-gray-500">Software Engineer · 2023–2025</div>
+            <div className="text-gray-600">Software Engineer · 2023–2025</div>
           </div>
           <div>
             <div className="text-gray-900">Microsoft</div>
-            <div className="text-gray-500">Software Engineer · 2021–2023</div>
+            <div className="text-gray-600">Software Engineer · 2021–2023</div>
           </div>
           <div>
             <div className="text-gray-900">Amazon</div>
-            <div className="text-gray-500">SDE Intern · Summer 2020</div>
+            <div className="text-gray-600">SDE Intern · Summer 2020</div>
           </div>
         </div>
       </div>
@@ -50,10 +50,10 @@ export default function AboutWindow() {
       <div className="pixelated-border bg-amber-100 p-3">
         <div className="mb-2 text-amber-800">LINKS.lnk</div>
         <div className="space-y-1">
-          <a href="https://github.com/ankit010201" target="_blank" rel="noopener noreferrer" className="block text-blue-700 hover:underline">→ github.com/ankit010201</a>
-          <a href="https://linkedin.com/in/ankitagra" target="_blank" rel="noopener noreferrer" className="block text-blue-700 hover:underline">→ linkedin.com/in/ankitagra</a>
-          <a href="https://x.com/Ankit010201" target="_blank" rel="noopener noreferrer" className="block text-blue-700 hover:underline">→ x.com/Ankit010201</a>
-          <a href="https://ankit010201.substack.com" target="_blank" rel="noopener noreferrer" className="block text-blue-700 hover:underline">→ ankit010201.substack.com</a>
+          <a href="https://github.com/ankit010201" target="_blank" rel="noopener noreferrer" className="block text-blue-700 underline">→ github.com/ankit010201</a>
+          <a href="https://linkedin.com/in/ankitagra" target="_blank" rel="noopener noreferrer" className="block text-blue-700 underline">→ linkedin.com/in/ankitagra</a>
+          <a href="https://x.com/Ankit010201" target="_blank" rel="noopener noreferrer" className="block text-blue-700 underline">→ x.com/Ankit010201</a>
+          <a href="https://ankit010201.substack.com" target="_blank" rel="noopener noreferrer" className="block text-blue-700 underline">→ ankit010201.substack.com</a>
         </div>
       </div>
     </div>

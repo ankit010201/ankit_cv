@@ -88,7 +88,7 @@ export default function NotificationSystem() {
           className="notif-enter pixelated-window flex w-64 items-start gap-2.5 bg-amber-50 p-3"
         >
           <div className="mt-0.5 text-xl leading-none">{n.emoji}</div>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1" role="status">
             <div className="retro-font mb-0.5 text-xs text-amber-800">
               {n.app}
             </div>
@@ -97,6 +97,7 @@ export default function NotificationSystem() {
             </div>
           </div>
           <button
+            type="button"
             aria-label={`Dismiss ${n.app} notification`}
             onClick={() => dismiss(n.id)}
             className="pixelated-button retro-font min-h-8 min-w-8 flex-shrink-0 bg-amber-200 px-1.5 text-xs"

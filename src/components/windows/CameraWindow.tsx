@@ -51,7 +51,7 @@ export default function CameraWindow() {
           </button>
         ))}
       </div>
-      <div className="pixelated-border bg-amber-100 p-2 text-gray-500">
+      <div className="pixelated-border bg-amber-100 p-2 text-gray-600">
         gear: iphone 14 pro
       </div>
       {photo && (

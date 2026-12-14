@@ -283,6 +283,7 @@ export default function Home() {
               onHelp={() => setShowHelp(true)}
               onNextWallpaper={handleNextWallpaper}
               onScreensaver={() => setScreensaver(true)}
+              onAbout={() => setShowAbout(true)}
               notifications={notifications}
               onToggleNotifications={() => setNotifications((value) => !value)}
             />
@@ -346,7 +347,7 @@ export default function Home() {
               }}
             />
           )}
-          {!isMobile && showAbout && (
+          {showAbout && (
             <AboutComputerModal onClose={() => setShowAbout(false)} />
           )}
 

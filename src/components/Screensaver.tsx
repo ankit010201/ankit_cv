@@ -46,7 +46,9 @@ function MatrixCanvas() {
     return () => clearInterval(id);
   }, []);
 
-  return <canvas ref={canvasRef} className="absolute inset-0" />;
+  return (
+    <canvas ref={canvasRef} className="absolute inset-0" aria-hidden="true" />
+  );
 }
 
 export default function Screensaver({ onWake }: { onWake: () => void }) {

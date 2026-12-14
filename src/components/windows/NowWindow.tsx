@@ -3,7 +3,7 @@
 export default function NowWindow() {
   return (
     <div className="retro-font space-y-3 text-xs">
-      <div className="text-gray-400">// last updated: May 2025</div>
+      <div className="text-gray-600">// last updated: May 2025</div>
 
       <div className="pixelated-border bg-amber-100 p-3">
         <div className="mb-2 text-amber-800">WORKING_ON.txt</div>

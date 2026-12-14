@@ -26,7 +26,7 @@ export default function VideosWindow() {
           href="https://www.youtube.com/@4nkitagrawal/videos"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-700 hover:underline"
+          className="text-blue-700 underline"
         >
           → YouTube channel
         </a>
@@ -85,7 +85,7 @@ function VideoPlayer({
               type="button"
               className="group relative block h-full w-full"
               onClick={() => setIsPlaying(true)}
-              aria-label="Play YouTube video"
+              aria-label={`Play ${youtubeVideo.title}`}
             >
               <img
                 src={thumbnail}
@@ -114,7 +114,7 @@ function VideoPlayer({
       <div className="pixelated-border flex flex-wrap items-center justify-between gap-2 bg-amber-100 p-3">
         <div className="min-w-0 flex-1">
           <div className="text-amber-800">{youtubeVideo.title}</div>
-          <div className="mt-1 text-gray-500">{youtubeVideo.description}</div>
+          <div className="mt-1 text-gray-600">{youtubeVideo.description}</div>
         </div>
         <div className="flex gap-2">
           {!isPlaying && (
@@ -122,6 +122,7 @@ function VideoPlayer({
               type="button"
               onClick={() => setIsPlaying(true)}
               className="pixelated-button inline-flex items-center gap-1 bg-amber-200 px-2 py-1 text-gray-800"
+              aria-label={`Play ${youtubeVideo.title}`}
             >
               <Play className="h-3 w-3 fill-current" aria-hidden="true" />
               Play
@@ -135,6 +136,7 @@ function VideoPlayer({
           >
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
             Open
+            <span className="sr-only"> {youtubeVideo.title} on YouTube</span>
           </a>
         </div>
       </div>

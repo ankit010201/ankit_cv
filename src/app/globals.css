@@ -344,6 +344,11 @@ textarea:focus-visible {
   outline-offset: 3px;
 }
 
+/* Teal fails 3:1 on the dark now-playing bar; use a light ring there. */
+.bg-gray-800 button:focus-visible {
+  outline-color: #99f6e4;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

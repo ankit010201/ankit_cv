@@ -48,7 +48,7 @@ export default function AboutComputerModal({ onClose }: Props) {
           ))}
         </div>
 
-        <div className="retro-font border-t border-amber-200 pt-2 text-center text-xs text-gray-400">
+        <div className="retro-font border-t border-amber-200 pt-2 text-center text-xs text-gray-600">
           © 2026 ankit agrawal. all rights reserved.
         </div>
       </div>

@@ -32,7 +32,7 @@ export default function MixtapeWindow() {
 
   if (loading) {
     return (
-      <div className="retro-font flex h-full items-center justify-center text-xs text-gray-400">
+      <div className="retro-font flex h-full items-center justify-center text-xs text-gray-600">
         loading...
       </div>
     );
@@ -40,7 +40,7 @@ export default function MixtapeWindow() {
 
   if (playlists.length === 0) {
     return (
-      <div className="retro-font flex h-full items-center justify-center text-xs text-gray-400">
+      <div className="retro-font flex h-full items-center justify-center text-xs text-gray-600">
         {error ? "Spotify is temporarily unavailable" : "no playlists found"}
       </div>
     );
@@ -48,7 +48,7 @@ export default function MixtapeWindow() {
 
   return (
     <div className="retro-font space-y-3 text-xs">
-      <div className="text-gray-400">
+      <div className="text-gray-600">
         // playlists from Spotify · refreshes automatically
       </div>
       {playlists.map((pl, i) => (
@@ -63,7 +63,7 @@ export default function MixtapeWindow() {
               href={pl.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="truncate text-amber-800 hover:underline"
+              className="truncate text-amber-800 underline"
             >
               {pl.name}
             </a>
@@ -71,10 +71,10 @@ export default function MixtapeWindow() {
           <div className="space-y-0.5 text-gray-700">
             {pl.tracks.map((t, j) => (
               <div key={j} className="flex gap-1 truncate">
-                <span className="flex-shrink-0 text-gray-400">{j + 1}.</span>
+                <span className="flex-shrink-0 text-gray-600">{j + 1}.</span>
                 <span className="truncate">
                   {t.title}
-                  <span className="text-gray-400"> — {t.artist}</span>
+                  <span className="text-gray-600"> — {t.artist}</span>
                 </span>
               </div>
             ))}
