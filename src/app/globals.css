@@ -329,6 +329,11 @@
   background-size: 20px 20px;
 }
 
+/* Text links sit on a ~19px line. Block padding clears the 24px tap minimum. */
+a:not(.pixelated-button) {
+  padding-block: 0.25rem;
+}
+
 /* Visible keyboard focus keeps the retro controls easy to navigate. */
 button:focus-visible,
 a:focus-visible,

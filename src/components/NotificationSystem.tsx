@@ -99,7 +99,7 @@ export default function NotificationSystem() {
           <button
             aria-label={`Dismiss ${n.app} notification`}
             onClick={() => dismiss(n.id)}
-            className="pixelated-button retro-font flex-shrink-0 bg-amber-200 px-1.5 text-xs"
+            className="pixelated-button retro-font min-h-8 min-w-8 flex-shrink-0 bg-amber-200 px-1.5 text-xs"
           >
             ×
           </button>
