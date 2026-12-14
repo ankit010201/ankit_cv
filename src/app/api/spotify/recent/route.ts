@@ -9,22 +9,29 @@ export async function GET() {
     if (!res.ok) throw new Error("Spotify unavailable");
 
     const data = await res.json();
-    const tracks = data.items.map(
+    // Play history entries are null when Spotify can no longer resolve the track.
+    const tracks = (data.items ?? []).flatMap(
       (item: {
         track: {
-          name: string;
-          artists: { name: string }[];
-          album: { name: string };
+          name?: string;
+          artists?: { name: string }[];
+          album?: { name: string };
           external_urls?: { spotify: string };
-        };
+        } | null;
         played_at: string;
-      }) => ({
-        title: item.track.name,
-        artist: item.track.artists.map((a) => a.name).join(", "),
-        album: item.track.album.name,
-        playedAt: item.played_at,
-        url: item.track.external_urls?.spotify,
-      }),
+      }) => {
+        const track = item?.track;
+        if (!track?.name) return [];
+        return [
+          {
+            title: track.name,
+            artist: (track.artists ?? []).map((a) => a.name).join(", "),
+            album: track.album?.name ?? "",
+            playedAt: item.played_at,
+            url: track.external_urls?.spotify,
+          },
+        ];
+      },
     );
 
     return NextResponse.json({ tracks });

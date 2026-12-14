@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { raiseLayer } from "@/lib/desktop";
 import RetroModal from "./RetroModal";
 
 interface DesktopFile {
@@ -184,39 +185,40 @@ function DraggableFile({
   onFocus: (id: string) => void;
   onOpen: (id: string) => void;
 }) {
-  const [dragging, setDragging] = useState(false);
   const didDrag = useRef(false);
   const offset = useRef({ x: 0, y: 0 });
+  const start = useRef({ x: 0, y: 0 });
   const origin = useRef({ x: file.x, y: file.y });
   const live = useRef({ x: file.x, y: file.y });
   const node = useRef<HTMLButtonElement>(null);
   const onDragRef = useRef(onDrag);
+  const onOpenRef = useRef(onOpen);
   onDragRef.current = onDrag;
+  onOpenRef.current = onOpen;
 
   const handleMouseDown = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
     e.currentTarget.focus();
     e.preventDefault();
     didDrag.current = false;
+    start.current = { x: e.clientX, y: e.clientY };
     offset.current = { x: e.clientX - file.x, y: e.clientY - file.y };
     origin.current = { x: file.x, y: file.y };
     live.current = { x: file.x, y: file.y };
-    setDragging(true);
     onFocus(file.id);
-  };
-
-  useEffect(() => {
-    if (!dragging) return;
-    const onMove = (e: MouseEvent) => {
+    const onMove = (ev: MouseEvent) => {
+      const dx = ev.clientX - start.current.x;
+      const dy = ev.clientY - start.current.y;
+      if (!didDrag.current && dx * dx + dy * dy < 16) return;
       didDrag.current = true;
       const next = {
         x: Math.max(
           240,
-          Math.min(e.clientX - offset.current.x, window.innerWidth - 80),
+          Math.min(ev.clientX - offset.current.x, window.innerWidth - 80),
         ),
         y: Math.max(
           48,
-          Math.min(e.clientY - offset.current.y, window.innerHeight - 120),
+          Math.min(ev.clientY - offset.current.y, window.innerHeight - 120),
         ),
       };
       live.current = next;
@@ -226,18 +228,16 @@ function DraggableFile({
       el.style.top = `${next.y}px`;
     };
     const onUp = () => {
-      setDragging(false);
+      document.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseup", onUp);
       const next = live.current;
       if (next.x !== origin.current.x || next.y !== origin.current.y)
         onDragRef.current(file.id, next.x, next.y);
+      if (!didDrag.current) onOpenRef.current(file.id);
     };
     document.addEventListener("mousemove", onMove);
     document.addEventListener("mouseup", onUp);
-    return () => {
-      document.removeEventListener("mousemove", onMove);
-      document.removeEventListener("mouseup", onUp);
-    };
-  }, [dragging, file.id]);
+  };
 
   return (
     <button
@@ -247,9 +247,6 @@ function DraggableFile({
       style={{ left: file.x, top: file.y, zIndex: file.zIndex, width: 64 }}
       aria-label={`Open ${file.name}.${file.ext}`}
       onMouseDown={handleMouseDown}
-      onClick={() => {
-        if (!didDrag.current) onOpen(file.id);
-      }}
     >
       <FileIconShape ext={file.ext} />
       <span
@@ -275,7 +272,6 @@ export default function DesktopFiles() {
     FILES.map((f, i) => ({ ...f, zIndex: 15 + i })),
   );
   const [openId, setOpenId] = useState<string | null>(null);
-  const zCounter = useRef(20);
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     const fit = () =>
@@ -327,10 +323,7 @@ export default function DesktopFiles() {
     );
 
   const handleFocus = (id: string) => {
-    const newZ = ++zCounter.current;
-    setFiles((prev) =>
-      prev.map((f) => (f.id === id ? { ...f, zIndex: newZ } : f)),
-    );
+    setFiles((prev) => raiseLayer(prev, id, 15));
   };
 
   const handleOpen = (id: string) => setOpenId(id);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { raiseLayer } from "@/lib/desktop";
 
 interface Note {
   id: number;
@@ -202,7 +203,6 @@ function Sticky({
 export default function StickyNotes() {
   const [notes, setNotes] = useState<Note[]>(INITIAL);
   const [ready, setReady] = useState(false);
-  const zCounter = useRef(26);
 
   useEffect(() => {
     const fit = () =>
@@ -235,10 +235,7 @@ export default function StickyNotes() {
   };
 
   const handleFocus = (id: number) => {
-    const newZ = ++zCounter.current;
-    setNotes((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, zIndex: newZ } : n)),
-    );
+    setNotes((prev) => raiseLayer(prev, id, 20));
   };
 
   if (!ready) return null;
