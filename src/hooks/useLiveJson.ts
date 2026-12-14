@@ -21,7 +21,10 @@ export function useLiveJson<T>(url: string, initial: T, interval = 60_000) {
         if (!response.ok) throw new Error("Feed unavailable");
         const next = await response.json();
         if (!controller.signal.aborted) {
-          setData(next);
+          const serialized = JSON.stringify(next);
+          setData((current) =>
+            JSON.stringify(current) === serialized ? current : next,
+          );
           setError(false);
         }
       } catch {

@@ -62,7 +62,7 @@ function VideoPlayer({
 }: {
   youtubeVideo: (typeof snapshot)[number];
 }) {
-  const thumbnailUrl = `https://i.ytimg.com/vi/${youtubeVideo.id}/maxresdefault.jpg`;
+  const thumbnailUrl = `https://i.ytimg.com/vi_webp/${youtubeVideo.id}/maxresdefault.webp`;
   const fallbackThumbnailUrl = `https://i.ytimg.com/vi/${youtubeVideo.id}/hqdefault.jpg`;
   const embedUrl = `https://www.youtube-nocookie.com/embed/${youtubeVideo.id}?autoplay=1&rel=0`;
   const [isPlaying, setIsPlaying] = useState(false);
@@ -90,6 +90,9 @@ function VideoPlayer({
               <img
                 src={thumbnail}
                 alt={`${youtubeVideo.title} thumbnail`}
+                width={1280}
+                height={720}
+                decoding="async"
                 className="h-full w-full object-cover"
                 onError={() => {
                   if (thumbnail !== fallbackThumbnailUrl) {

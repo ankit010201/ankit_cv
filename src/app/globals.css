@@ -231,59 +231,66 @@
 @keyframes eq1 {
   0%,
   100% {
-    height: 4px;
+    transform: scaleY(1);
   }
   50% {
-    height: 14px;
+    transform: scaleY(3.5);
   }
 }
 @keyframes eq2 {
   0%,
   100% {
-    height: 10px;
+    transform: scaleY(1);
   }
   40% {
-    height: 4px;
+    transform: scaleY(0.4);
   }
   70% {
-    height: 16px;
+    transform: scaleY(1.6);
   }
 }
 @keyframes eq3 {
   0%,
   100% {
-    height: 14px;
+    transform: scaleY(1);
   }
   30% {
-    height: 6px;
+    transform: scaleY(0.429);
   }
   60% {
-    height: 18px;
+    transform: scaleY(1.286);
   }
 }
 @keyframes eq4 {
   0%,
   100% {
-    height: 6px;
+    transform: scaleY(1);
   }
   45% {
-    height: 16px;
+    transform: scaleY(2.667);
   }
   80% {
-    height: 4px;
+    transform: scaleY(0.667);
   }
 }
 @keyframes eq5 {
   0%,
   100% {
-    height: 12px;
+    transform: scaleY(1);
   }
   35% {
-    height: 4px;
+    transform: scaleY(0.333);
   }
   65% {
-    height: 14px;
+    transform: scaleY(1.167);
   }
+}
+.eq-bar-1,
+.eq-bar-2,
+.eq-bar-3,
+.eq-bar-4,
+.eq-bar-5 {
+  transform-origin: bottom;
 }
 .eq-bar-1 {
   animation: eq1 0.9s ease-in-out infinite;

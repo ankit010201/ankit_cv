@@ -7,7 +7,7 @@ import {
   type ReactNode,
   type PointerEvent,
 } from "react";
-import { TOPBAR_HEIGHT, TASKBAR_HEIGHT } from "@/lib/desktop";
+import { TOPBAR_HEIGHT, TASKBAR_HEIGHT, windowPosition } from "@/lib/desktop";
 
 interface WindowProps {
   id: string;
@@ -47,6 +47,7 @@ export default function Window({
   const panel = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
   const offset = useRef({ x: 0, y: 0 });
+  const live = useRef({ x, y });
   const dragRef = useRef(onDrag);
   dragRef.current = onDrag;
 
@@ -62,12 +63,24 @@ export default function Window({
 
   useEffect(() => {
     if (!dragging) return;
-    const move = (event: globalThis.PointerEvent) =>
-      dragRef.current(
+    const move = (event: globalThis.PointerEvent) => {
+      const next = windowPosition(
+        id,
         event.clientX - offset.current.x,
         event.clientY - offset.current.y,
+        { width: window.innerWidth, height: window.innerHeight },
       );
-    const stop = () => setDragging(false);
+      live.current = next;
+      const el = panel.current;
+      if (!el) return;
+      el.style.left = `${next.x}px`;
+      el.style.top = `${next.y}px`;
+    };
+    const stop = () => {
+      setDragging(false);
+      const next = live.current;
+      if (next.x !== x || next.y !== y) dragRef.current(next.x, next.y);
+    };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", stop);
     window.addEventListener("pointercancel", stop);
@@ -76,7 +89,7 @@ export default function Window({
       window.removeEventListener("pointerup", stop);
       window.removeEventListener("pointercancel", stop);
     };
-  }, [dragging]);
+  }, [dragging, id, x, y]);
 
   const startDrag = (event: PointerEvent) => {
     if (
@@ -87,6 +100,7 @@ export default function Window({
       return;
     event.preventDefault();
     offset.current = { x: event.clientX - x, y: event.clientY - y };
+    live.current = { x, y };
     setDragging(true);
     onFocus();
   };
