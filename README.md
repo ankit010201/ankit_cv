@@ -24,7 +24,7 @@ The Now, Bookshelf, Food, favorites and movie queue sections contain manually cu
 - Click or tap an app icon, or use Apps in the top bar. App URLs use hashes such as `/#running` and `/#videos`.
 - Escape closes the active app; the taskbar restores minimized apps. Windows stay within the available desktop when dragged or resized.
 - Help explains the controls. File changes the wallpaper, starts the screensaver, and toggles playful notifications. Screensaver and notifications are opt-in.
-- The intro runs once per browser tab and can be skipped. Reduced-motion preferences skip it and turn off decorative animation.
+- The intro runs once per browser tab. Reduced-motion preferences skip it and turn off decorative animation.
 - Photo thumbnails are optimized by Next.js. The viewer supports previous/next buttons, arrow keys, Escape, and keyboard focus management.
 
 ## Maintenance
