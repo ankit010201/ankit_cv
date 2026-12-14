@@ -41,7 +41,7 @@ export default function Taskbar({
   );
 
   return (
-    <div
+    <nav
       className="absolute bottom-0 left-0 right-0 z-[200] flex items-center gap-1.5 overflow-x-auto border-t-2 border-amber-400 bg-amber-200 px-2"
       style={{ height: 40 }}
       aria-label="Open apps"
@@ -71,6 +71,6 @@ export default function Taskbar({
           </button>
         );
       })}
-    </div>
+    </nav>
   );
 }

@@ -122,48 +122,57 @@ export default function TopBar({
   onToggleNotifications,
 }: TopBarProps) {
   return (
-    <div className="relative z-[200] flex h-9 shrink-0 items-center justify-between border-b border-gray-400 bg-gray-200 px-2 text-sm shadow-sm">
+    <header className="relative z-[200] flex h-9 shrink-0 items-center justify-between border-b border-gray-400 bg-gray-200 px-2 text-sm shadow-sm">
       <div className="flex items-center gap-2 sm:gap-3">
         <span className="font-bold">{osName}</span>
-        <Menu label="Apps">
-          {sections.map((section) => (
+        <nav
+          aria-label="PersonalOS menus"
+          className="flex items-center gap-2 sm:gap-3"
+        >
+          <Menu label="Apps">
+            {sections.map((section) => (
+              <button
+                key={section.id}
+                type="button"
+                className={menuButton}
+                onClick={() => onOpen(section.id)}
+              >
+                {section.title}
+              </button>
+            ))}
+          </Menu>
+          <Menu label="File">
             <button
-              key={section.id}
               type="button"
               className={menuButton}
-              onClick={() => onOpen(section.id)}
+              onClick={onNextWallpaper}
             >
-              {section.title}
+              Change wallpaper
             </button>
-          ))}
-        </Menu>
-        <Menu label="File">
+            <button
+              type="button"
+              className={menuButton}
+              onClick={onScreensaver}
+            >
+              Start screensaver
+            </button>
+            <button
+              type="button"
+              className={menuButton}
+              onClick={onToggleNotifications}
+              aria-pressed={notifications}
+            >
+              {notifications ? "Mute" : "Enable"} playful notifications
+            </button>
+          </Menu>
           <button
             type="button"
-            className={menuButton}
-            onClick={onNextWallpaper}
+            className="px-1 py-1 text-gray-700 hover:bg-amber-100"
+            onClick={onHelp}
           >
-            Change wallpaper
+            Help
           </button>
-          <button type="button" className={menuButton} onClick={onScreensaver}>
-            Start screensaver
-          </button>
-          <button
-            type="button"
-            className={menuButton}
-            onClick={onToggleNotifications}
-            aria-pressed={notifications}
-          >
-            {notifications ? "Mute" : "Enable"} playful notifications
-          </button>
-        </Menu>
-        <button
-          type="button"
-          className="px-1 py-1 text-gray-700 hover:bg-amber-100"
-          onClick={onHelp}
-        >
-          Help
-        </button>
+        </nav>
       </div>
 
       <div className="flex items-center gap-4">
@@ -178,6 +187,6 @@ export default function TopBar({
           {isMobile ? currentDate.split(" | ")[1] : currentDate}
         </time>
       </div>
-    </div>
+    </header>
   );
 }
