@@ -237,6 +237,7 @@ export default function Home() {
       className="relative h-dvh w-full overflow-hidden font-mono text-gray-800"
       onContextMenu={handleContextMenu}
     >
+      <h1 className="sr-only">Ankit Agrawal — PersonalOS</h1>
       {!isLoggedIn ? (
         <LoginScreen onLogin={finishBoot} />
       ) : (

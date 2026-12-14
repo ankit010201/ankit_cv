@@ -15,7 +15,7 @@ export default function Desktop({
   if (isMobile) {
     return (
       <div className="pixelated-grid relative flex w-full flex-1 flex-col items-center justify-start overflow-auto pb-4 pt-6">
-        <div className="grid grid-cols-3 gap-2 px-2">
+        <nav aria-label="Apps" className="grid grid-cols-3 gap-2 px-2">
           {sections.map((section) => (
             <DesktopIcon
               key={section.id}
@@ -25,14 +25,15 @@ export default function Desktop({
               onClick={() => onIconClick(section.id)}
             />
           ))}
-        </div>
+        </nav>
       </div>
     );
   }
 
   return (
     <div className="pixelated-grid relative w-full flex-1 overflow-auto">
-      <div
+      <nav
+        aria-label="Apps"
         className="inline-grid grid-cols-2 gap-3 p-4"
         style={{ gridAutoRows: "min-content" }}
       >
@@ -45,7 +46,7 @@ export default function Desktop({
             onClick={() => onIconClick(section.id)}
           />
         ))}
-      </div>
+      </nav>
     </div>
   );
 }
