@@ -147,9 +147,13 @@ export default function Home() {
         `${day} ${month} ${year} | ${hour}:${minute} ${dayPeriod}`,
       );
     };
-    updateDate();
-    const interval = setInterval(updateDate, 60000);
-    return () => clearInterval(interval);
+    let timer = 0;
+    const tick = () => {
+      updateDate();
+      timer = window.setTimeout(tick, 60_000 - (Date.now() % 60_000));
+    };
+    tick();
+    return () => window.clearTimeout(timer);
   }, []);
 
   const openWindow = useCallback((id: string, updateLink = true) => {
@@ -173,9 +177,14 @@ export default function Home() {
     if (updateLink && window.location.hash !== `#${id}`)
       window.history.replaceState(null, "", `#${id}`);
     if (updateLink) {
-      window.requestAnimationFrame(() =>
-        document.querySelector<HTMLElement>(`[data-window="${id}"]`)?.focus(),
-      );
+      window.requestAnimationFrame(() => {
+        const panel = document.querySelector<HTMLElement>(
+          `[data-window="${id}"]`,
+        );
+        // Keep autofocus inside the window (terminal input). Focusing the
+        // panel here runs after commit and was blurring that control.
+        if (panel && !panel.contains(document.activeElement)) panel.focus();
+      });
     }
   }, []);
 

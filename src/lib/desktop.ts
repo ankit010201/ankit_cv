@@ -64,3 +64,18 @@ export function bringToFront(
     minimized: win.id === id ? false : win.minimized,
   }));
 }
+
+// Desktop notes and files stay under windows (z 40) and menus (z 200).
+export function raiseLayer<T extends { id: string | number; zIndex: number }>(
+  items: T[],
+  id: T["id"],
+  base: number,
+): T[] {
+  if (!items.some((item) => item.id === id)) return items;
+  const ordered = [...items]
+    .sort((a, b) => a.zIndex - b.zIndex)
+    .filter((item) => item.id !== id);
+  ordered.push(items.find((item) => item.id === id)!);
+  const layers = new Map(ordered.map((item, index) => [item.id, base + index]));
+  return items.map((item) => ({ ...item, zIndex: layers.get(item.id)! }));
+}

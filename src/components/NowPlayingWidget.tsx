@@ -45,6 +45,14 @@ const INITIAL_X = () =>
 const INITIAL_Y = () =>
   typeof window !== "undefined" ? window.innerHeight - 130 : 600;
 
+function clampWidget(x: number, y: number) {
+  if (typeof window === "undefined") return { x, y };
+  return {
+    x: Math.max(0, Math.min(x, Math.max(0, window.innerWidth - 236))),
+    y: Math.max(36, Math.min(y, Math.max(36, window.innerHeight - 36))),
+  };
+}
+
 export default function NowPlayingWidget() {
   const { data, error } = useLiveJson<NowPlaying | null>(
     "/api/spotify/now-playing",
@@ -58,19 +66,32 @@ export default function NowPlayingWidget() {
   const live = useRef(pos);
   const widgetRef = useRef<HTMLDivElement>(null);
 
-  // Set initial position client-side
+  // Set initial position client-side and keep the title bar reachable.
   useEffect(() => {
-    setPos({ x: INITIAL_X(), y: INITIAL_Y() });
+    const place = (x: number, y: number) => {
+      const next = clampWidget(x, y);
+      live.current = next;
+      setPos(next);
+    };
+    place(INITIAL_X(), INITIAL_Y());
+    const onResize = () =>
+      setPos((prev) => {
+        const next = clampWidget(prev.x, prev.y);
+        live.current = next;
+        return next.x === prev.x && next.y === prev.y ? prev : next;
+      });
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, []);
 
   useEffect(() => {
     if (!dragging) return;
     const origin = live.current;
     const onMove = (e: MouseEvent) => {
-      const next = {
-        x: e.clientX - offset.current.x,
-        y: e.clientY - offset.current.y,
-      };
+      const next = clampWidget(
+        e.clientX - offset.current.x,
+        e.clientY - offset.current.y,
+      );
       live.current = next;
       const el = widgetRef.current;
       if (!el) return;

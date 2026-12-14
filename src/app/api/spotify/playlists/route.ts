@@ -11,25 +11,33 @@ export async function GET() {
     const data = await res.json();
 
     const playlists = await Promise.all(
-      data.items.map(
-        async (pl: { id: string; name: string; images: { url: string }[] }) => {
+      (data.items ?? [])
+        .filter((pl: { id: string; name: string } | null) => pl?.id && pl.name)
+        .map(async (pl: { id: string; name: string }) => {
           const tracksRes = await getPlaylistTracks(pl.id);
           const tracksData = tracksRes.ok
             ? await tracksRes.json()
             : { items: [] };
 
-          const tracks = tracksData.items
+          const tracks = (tracksData.items ?? [])
             .filter(
-              (item: {
-                track: { name: string; artists: { name: string }[] } | null;
-              }) => item.track,
+              (
+                item: {
+                  track: {
+                    name?: string;
+                    artists?: { name: string }[];
+                  } | null;
+                } | null,
+              ) => item?.track?.name,
             )
             .map(
               (item: {
-                track: { name: string; artists: { name: string }[] };
+                track: { name: string; artists?: { name: string }[] };
               }) => ({
                 title: item.track.name,
-                artist: item.track.artists.map((a) => a.name).join(", "),
+                artist: (item.track.artists ?? [])
+                  .map((a) => a.name)
+                  .join(", "),
               }),
             );
 
@@ -39,8 +47,7 @@ export async function GET() {
             tracks,
             url: `https://open.spotify.com/playlist/${pl.id}`,
           };
-        },
-      ),
+        }),
     );
 
     return NextResponse.json({ playlists });

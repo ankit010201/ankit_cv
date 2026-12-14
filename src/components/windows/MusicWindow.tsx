@@ -67,7 +67,7 @@ export default function MusicWindow() {
         <div className="mb-2 text-amber-800">
           {nowPlaying?.isPlaying ? "▶ NOW_PLAYING.mp3" : "⏸ PAUSED"}
         </div>
-        {nowPlaying?.isPlaying ? (
+        {nowPlaying?.title ? (
           <>
             <div className="flex items-center gap-3">
               {nowPlaying.albumImage ? (
@@ -110,14 +110,18 @@ export default function MusicWindow() {
           <div className="space-y-1">
             {recent.map((t, i) => (
               <div key={i} className="text-gray-700">
-                <a
-                  href={t.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-gray-900 underline"
-                >
-                  {t.title}
-                </a>
+                {t.url ? (
+                  <a
+                    href={t.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-gray-900 underline"
+                  >
+                    {t.title}
+                  </a>
+                ) : (
+                  <span className="text-gray-900">{t.title}</span>
+                )}
                 <span className="text-gray-600"> — {t.artist}</span>
               </div>
             ))}

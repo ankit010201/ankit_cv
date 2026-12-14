@@ -4,6 +4,7 @@ const {
   windowSize,
   windowPosition,
   bringToFront,
+  raiseLayer,
   TOPBAR_HEIGHT,
   TASKBAR_HEIGHT,
 } = require("./load-typescript.cjs")("src/lib/desktop.ts");
@@ -49,4 +50,18 @@ test("restoring a window preserves other minimized windows and bounded layers", 
   );
   assert.ok(Math.max(...windows.map((win) => win.zIndex)) < 200);
   assert.equal(bringToFront(windows, "missing"), windows);
+});
+
+test("desktop notes and files stay under windows after repeated raises", () => {
+  let items = [
+    { id: "a", zIndex: 15 },
+    { id: "b", zIndex: 16 },
+    { id: "c", zIndex: 17 },
+  ];
+  for (let i = 0; i < 1000; i++)
+    items = raiseLayer(items, ["a", "b", "c"][i % 3], 15);
+  assert.equal(Math.max(...items.map((item) => item.zIndex)), 17);
+  assert.ok(Math.max(...items.map((item) => item.zIndex)) < 40);
+  assert.equal(items.find((item) => item.id === "a").zIndex, 17);
+  assert.equal(raiseLayer(items, "missing", 15), items);
 });
