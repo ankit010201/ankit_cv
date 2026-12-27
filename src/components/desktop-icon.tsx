@@ -19,6 +19,17 @@ function PixelIcon({ children }: { children: ReactNode }) {
 
 function getRetroIcon(icon: string) {
   switch (icon) {
+    case "blog":
+      return (
+        <PixelIcon>
+          <div className="pixelated-border flex h-9 w-8 flex-col justify-center gap-1 bg-sky-700 px-1">
+            <div className="h-0.5 w-full bg-sky-100"></div>
+            <div className="h-0.5 w-full bg-sky-100"></div>
+            <div className="h-0.5 w-full bg-sky-100"></div>
+            <div className="h-0.5 w-2/3 bg-sky-100"></div>
+          </div>
+        </PixelIcon>
+      );
     case "user":
       return (
         <PixelIcon>

@@ -6,6 +6,7 @@ export interface Section {
 
 export const sections: Section[] = [
   { id: "about",       title: "About Me",    icon: "user"       },
+  { id: "blog",        title: "Blog",         icon: "blog"       },
   { id: "now",         title: "/now",         icon: "clock"      },
   { id: "music",       title: "Now Playing",  icon: "music"      },
   { id: "books",       title: "Bookshelf",    icon: "book"       },

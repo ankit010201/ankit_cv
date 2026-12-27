@@ -22,11 +22,17 @@ export function windowSize(id: string, viewport: Viewport) {
     maxWidth,
     id === "videos"
       ? Math.min(1120, Math.max(700, viewport.width * 0.78))
-      : 600,
+      : id === "blog"
+        ? 640
+        : 600,
   );
   const height = Math.min(
     maxHeight,
-    id === "videos" ? Math.max(500, (width * 9) / 16 + 176) : 440,
+    id === "videos"
+      ? Math.max(500, (width * 9) / 16 + 176)
+      : id === "blog"
+        ? 520
+        : 440,
   );
   return { width: Math.round(width), height: Math.round(height) };
 }

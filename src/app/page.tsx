@@ -35,6 +35,7 @@ function lazyWindow(loader: () => Promise<{ default: ComponentType }>) {
 
 const windowComponents: Record<string, ComponentType> = {
   about: lazyWindow(() => import("@/components/windows/AboutWindow")),
+  blog: lazyWindow(() => import("@/components/windows/BlogWindow")),
   now: lazyWindow(() => import("@/components/windows/NowWindow")),
   music: lazyWindow(() => import("@/components/windows/MusicWindow")),
   books: lazyWindow(() => import("@/components/windows/BookshelfWindow")),

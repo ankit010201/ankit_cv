@@ -15,7 +15,7 @@ test("windows fit short laptop and tablet screens, including the larger video pl
     { width: 1024, height: 600 },
     { width: 1440, height: 900 },
   ]) {
-    for (const id of ["videos", "running", "about"]) {
+    for (const id of ["videos", "running", "about", "blog"]) {
       const size = windowSize(id, viewport);
       const position = windowPosition(id, 10000, 10000, viewport);
       assert.ok(position.x + size.width <= viewport.width);
