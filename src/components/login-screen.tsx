@@ -37,32 +37,35 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
     if (showPassword) {
       const correctPassword = "building cool stuff";
       let currentIndex = 0;
+      let typingInterval: ReturnType<typeof setInterval> | undefined;
       let successTimer: ReturnType<typeof setTimeout> | undefined;
-      let loginTimer: ReturnType<typeof setTimeout> | undefined;
 
-      const typingInterval = setInterval(() => {
-        if (currentIndex < correctPassword.length) {
-          setPassword(correctPassword.substring(0, currentIndex + 1));
-          currentIndex++;
-        } else {
-          clearInterval(typingInterval);
+      // The row's slide-in lasts 500ms. Typing after that keeps the line still.
+      const startTyping = setTimeout(() => {
+        typingInterval = setInterval(() => {
+          if (currentIndex < correctPassword.length) {
+            setPassword(correctPassword.substring(0, currentIndex + 1));
+            currentIndex++;
+          } else {
+            clearInterval(typingInterval);
 
-          // Wait a moment before showing login success
-          successTimer = setTimeout(() => {
-            setIsLoggedIn(true);
-
-            // Wait a moment before calling onLogin
+            // Wait a moment before showing login success
             successTimer = setTimeout(() => {
-              onLogin();
-            }, 1000);
-          }, 500);
-        }
-      }, 100);
+              setIsLoggedIn(true);
+
+              // Wait a moment before calling onLogin
+              successTimer = setTimeout(() => {
+                onLogin();
+              }, 1000);
+            }, 500);
+          }
+        }, 100);
+      }, 500);
 
       return () => {
+        clearTimeout(startTyping);
         clearInterval(typingInterval);
         clearTimeout(successTimer);
-        clearTimeout(loginTimer);
       };
     }
   }, [showPassword, onLogin]);
@@ -106,8 +109,18 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
           >
             <div className="mb-1 text-sm text-gray-700">User: ankit</div>
             <div className="mb-1 text-sm text-gray-700">
-              Password: {password}
-              {showCursor && <span className="animate-pulse">_</span>}
+              <span className="relative whitespace-nowrap">
+                {`Password: ${password}`}
+                {/* Out of flow so a blink cannot wrap this line. */}
+                <span
+                  aria-hidden="true"
+                  className={`absolute left-full ${
+                    showCursor ? "animate-pulse" : "invisible"
+                  }`}
+                >
+                  _
+                </span>
+              </span>
             </div>
           </div>
 
