@@ -1,6 +1,10 @@
 "use client";
 
 import { useLiveJson } from "@/hooks/useLiveJson";
+import {
+  spotifyStatusLabel,
+  type SpotifyLinkStatus,
+} from "@/lib/spotify-status";
 
 interface Track {
   title: string;
@@ -23,11 +27,10 @@ const TAPE_COLORS = [
 ];
 
 export default function MixtapeWindow() {
-  const { data, loading, error } = useLiveJson<{ playlists: Playlist[] }>(
-    "/api/spotify/playlists",
-    { playlists: [] },
-    300_000,
-  );
+  const { data, loading, error } = useLiveJson<{
+    playlists: Playlist[];
+    status?: SpotifyLinkStatus;
+  }>("/api/spotify/playlists", { playlists: [] }, 300_000);
   const playlists = data.playlists;
 
   if (loading) {
@@ -41,7 +44,11 @@ export default function MixtapeWindow() {
   if (playlists.length === 0) {
     return (
       <div className="retro-font flex h-full items-center justify-center text-xs text-gray-600">
-        {error ? "Spotify is temporarily unavailable" : "no playlists found"}
+        {data.status
+          ? spotifyStatusLabel(data.status)
+          : error
+            ? "Spotify is temporarily unavailable"
+            : "no playlists found"}
       </div>
     );
   }

@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
-import { getPlaylists, getPlaylistTracks } from "@/lib/spotify";
+import {
+  getPlaylists,
+  getPlaylistTracks,
+  playlistEntry,
+  spotifyFailureBody,
+} from "@/lib/spotify";
 
 export const dynamic = "force-dynamic";
 
@@ -19,27 +24,16 @@ export async function GET() {
             ? await tracksRes.json()
             : { items: [] };
 
-          const tracks = (tracksData.items ?? [])
-            .filter(
-              (
-                item: {
-                  track: {
-                    name?: string;
-                    artists?: { name: string }[];
-                  } | null;
-                } | null,
-              ) => item?.track?.name,
-            )
-            .map(
-              (item: {
-                track: { name: string; artists?: { name: string }[] };
-              }) => ({
-                title: item.track.name,
-                artist: (item.track.artists ?? [])
-                  .map((a) => a.name)
-                  .join(", "),
-              }),
-            );
+          const tracks = (tracksData.items ?? []).flatMap((row: unknown) => {
+            const track = playlistEntry(row);
+            if (!track) return [];
+            return [
+              {
+                title: track.name,
+                artist: track.artists.map((artist) => artist.name).join(", "),
+              },
+            ];
+          });
 
           return {
             id: pl.id,
@@ -51,10 +45,11 @@ export async function GET() {
     );
 
     return NextResponse.json({ playlists });
-  } catch {
+  } catch (error) {
+    const failure = spotifyFailureBody(error);
     return NextResponse.json(
-      { playlists: [], error: "Spotify unavailable" },
-      { status: 503 },
+      { playlists: [], ...failure.body },
+      { status: failure.httpStatus },
     );
   }
 }

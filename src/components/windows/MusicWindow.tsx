@@ -1,9 +1,14 @@
 "use client";
 
 import { useLiveJson } from "@/hooks/useLiveJson";
+import {
+  spotifyStatusLabel,
+  type SpotifyLinkStatus,
+} from "@/lib/spotify-status";
 
 interface NowPlaying {
   isPlaying: boolean;
+  status?: SpotifyLinkStatus;
   title?: string;
   artist?: string;
   album?: string;
@@ -25,15 +30,19 @@ export default function MusicWindow() {
     null,
     30_000,
   );
-  const plays = useLiveJson<{ tracks: Track[] }>("/api/spotify/recent", {
+  const plays = useLiveJson<{
+    tracks: Track[];
+    status?: SpotifyLinkStatus;
+  }>("/api/spotify/recent", {
     tracks: [],
   });
-  const artists = useLiveJson<{ artists: string[] }>(
-    "/api/spotify/top-artists",
-    { artists: [] },
-    300_000,
-  );
-  const nowPlaying = playback.error ? null : playback.data;
+  const artists = useLiveJson<{
+    artists: string[];
+    status?: SpotifyLinkStatus;
+  }>("/api/spotify/top-artists", { artists: [] }, 300_000);
+  const linkStatus =
+    playback.data?.status ?? plays.data.status ?? artists.data.status;
+  const nowPlaying = playback.error || linkStatus ? null : playback.data;
   const recent = plays.data.tracks;
   const topArtists = artists.data.artists;
   const loading = playback.loading && plays.loading && artists.loading;
@@ -59,13 +68,19 @@ export default function MusicWindow() {
   return (
     <div className="retro-font space-y-3 text-xs">
       <div className="text-gray-500">
-        {playback.error || plays.error || artists.error
-          ? "Spotify is temporarily unavailable. Try again shortly."
-          : "live from Spotify · refreshes automatically"}
+        {linkStatus
+          ? spotifyStatusLabel(linkStatus)
+          : playback.error || plays.error || artists.error
+            ? "Spotify is temporarily unavailable. Try again shortly."
+            : "live from Spotify · refreshes automatically"}
       </div>
       <div className="pixelated-border bg-amber-100 p-3">
         <div className="mb-2 text-amber-800">
-          {nowPlaying?.isPlaying ? "▶ NOW_PLAYING.mp3" : "⏸ PAUSED"}
+          {linkStatus
+            ? "■ SPOTIFY_LINK"
+            : nowPlaying?.isPlaying
+              ? "▶ NOW_PLAYING.mp3"
+              : "⏸ PAUSED"}
         </div>
         {nowPlaying?.title ? (
           <>
@@ -100,7 +115,11 @@ export default function MusicWindow() {
             </div>
           </>
         ) : (
-          <div className="text-gray-600">nothing playing right now</div>
+          <div className="text-gray-600">
+            {linkStatus
+              ? spotifyStatusLabel(linkStatus)
+              : "nothing playing right now"}
+          </div>
         )}
       </div>
 

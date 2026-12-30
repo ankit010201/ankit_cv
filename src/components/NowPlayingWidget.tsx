@@ -3,9 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 
 import { useLiveJson } from "@/hooks/useLiveJson";
+import {
+  spotifyStatusLabel,
+  type SpotifyLinkStatus,
+} from "@/lib/spotify-status";
 
 interface NowPlaying {
   isPlaying: boolean;
+  status?: SpotifyLinkStatus;
   title?: string;
   artist?: string;
   albumImage?: string;
@@ -128,7 +133,12 @@ export default function NowPlayingWidget() {
       ? Math.round((data.progress / data.duration) * 100)
       : 0;
 
-  if (error || !data?.isPlaying) return null;
+  const offline =
+    data?.status === "logged-out" || data?.status === "unconfigured"
+      ? data.status
+      : null;
+
+  if (!data || error || (!offline && !data.isPlaying)) return null;
 
   return (
     <div
@@ -142,7 +152,9 @@ export default function NowPlayingWidget() {
         onMouseDown={handleMouseDown}
       >
         <div className="flex items-center gap-1.5">
-          <div className="h-2 w-2 rounded-full bg-green-400"></div>
+          <div
+            className={`h-2 w-2 rounded-full ${offline ? "bg-amber-400" : "bg-green-400"}`}
+          ></div>
           <span className="retro-font text-xs text-green-400">NOW_PLAYING</span>
         </div>
         <button
@@ -157,7 +169,15 @@ export default function NowPlayingWidget() {
         </button>
       </div>
 
-      {!collapsed && (
+      {!collapsed && offline && (
+        <div className="p-2">
+          <div className="retro-font text-xs text-amber-300">
+            {spotifyStatusLabel(offline)}
+          </div>
+        </div>
+      )}
+
+      {!collapsed && !offline && (
         <div className="space-y-2 p-2">
           {/* track info row */}
           <div className="flex items-center gap-2">

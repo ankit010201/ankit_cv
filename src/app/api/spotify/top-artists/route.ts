@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getTopArtists } from "@/lib/spotify";
+import { getTopArtists, spotifyFailureBody } from "@/lib/spotify";
 
 export const dynamic = "force-dynamic";
 
@@ -9,13 +9,14 @@ export async function GET() {
     if (!res.ok) throw new Error("Spotify unavailable");
 
     const data = await res.json();
-    const artists = data.items.map((a: { name: string }) => a.name);
+    const artists = (data.items ?? []).map((a: { name: string }) => a.name);
 
     return NextResponse.json({ artists });
-  } catch {
+  } catch (error) {
+    const failure = spotifyFailureBody(error);
     return NextResponse.json(
-      { artists: [], error: "Spotify unavailable" },
-      { status: 503 },
+      { artists: [], ...failure.body },
+      { status: failure.httpStatus },
     );
   }
 }

@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
-import { albumCoverUrl, getNowPlaying } from "@/lib/spotify";
+import {
+  albumCoverUrl,
+  getNowPlaying,
+  spotifyFailureBody,
+} from "@/lib/spotify";
 
 export const dynamic = "force-dynamic";
 
@@ -10,22 +14,25 @@ export async function GET() {
     if (!res.ok) throw new Error("Spotify unavailable");
     const data = await res.json();
     const track = data.item;
-    if (!track || data.currently_playing_type !== "track")
+    if (!track?.name || data.currently_playing_type !== "track")
       return NextResponse.json({ isPlaying: false });
     return NextResponse.json({
       isPlaying: data.is_playing === true,
       title: track.name,
-      artist: track.artists.map((a: { name: string }) => a.name).join(", "),
-      album: track.album.name,
-      albumImage: albumCoverUrl(track.album.images),
+      artist: (track.artists ?? [])
+        .map((a: { name: string }) => a.name)
+        .join(", "),
+      album: track.album?.name ?? "",
+      albumImage: albumCoverUrl(track.album?.images),
       url: track.external_urls?.spotify,
       progress: data.progress_ms ?? 0,
       duration: track.duration_ms,
     });
-  } catch {
+  } catch (error) {
+    const failure = spotifyFailureBody(error);
     return NextResponse.json(
-      { isPlaying: false, error: "Spotify unavailable" },
-      { status: 503 },
+      { isPlaying: false, ...failure.body },
+      { status: failure.httpStatus },
     );
   }
 }
